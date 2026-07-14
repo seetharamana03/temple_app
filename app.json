@@ -1,9 +1,10 @@
 {
   "expo": {
-    "name": "temple_project",
-    "slug": "temple_project",
+    "name": "Volunteer Flow",
+    "slug": "volunteer-flow",
     "version": "1.0.0",
     "orientation": "portrait",
+    "scheme": "volunteer-flow",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
@@ -20,6 +21,18 @@
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "extra": {
+      "firebaseApiKey": "$EXPO_PUBLIC_FIREBASE_API_KEY",
+      "firebaseAuthDomain": "$EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN",
+      "firebaseProjectId": "$EXPO_PUBLIC_FIREBASE_PROJECT_ID",
+      "firebaseStorageBucket": "$EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET",
+      "firebaseMessagingSenderId": "$EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID",
+      "firebaseAppId": "$EXPO_PUBLIC_FIREBASE_APP_ID"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-splash-screen"
+    ]
   }
 }

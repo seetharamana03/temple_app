@@ -1,0 +1,69 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function eventMember(eventId) {
+      return signedIn()
+        && exists(/databases/$(database)/documents/volunteers/$(request.auth.uid))
+        && get(/databases/$(database)/documents/volunteers/$(request.auth.uid)).data.eventId == eventId;
+    }
+
+    function coordinator(eventId) {
+      return eventMember(eventId)
+        && get(/databases/$(database)/documents/volunteers/$(request.auth.uid)).data.role == 'coordinator';
+    }
+
+    function leadOrCoordinator(eventId) {
+      return eventMember(eventId)
+        && get(/databases/$(database)/documents/volunteers/$(request.auth.uid)).data.role in ['lead', 'coordinator'];
+    }
+
+    match /events/{eventId} {
+      allow create: if signedIn();
+      allow read: if signedIn();
+      allow update, delete: if coordinator(eventId);
+    }
+
+    match /teams/{teamId} {
+      allow read: if signedIn();
+      allow create: if coordinator(request.resource.data.eventId);
+      allow update: if leadOrCoordinator(resource.data.eventId);
+      allow delete: if coordinator(resource.data.eventId);
+    }
+
+    match /volunteers/{volunteerId} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && (request.auth.uid == volunteerId || coordinator(request.resource.data.eventId));
+      allow update: if signedIn()
+        && (
+          request.auth.uid == volunteerId
+          || coordinator(resource.data.eventId)
+          || (
+            resource.data.inviteStatus in ['pending', 'sent']
+            && request.resource.data.authUid == request.auth.uid
+            && request.resource.data.inviteStatus == 'accepted'
+          )
+        );
+      allow delete: if coordinator(resource.data.eventId)
+        || (signedIn() && resource.data.inviteStatus in ['pending', 'sent']);
+    }
+
+    match /helpRequests/{requestId} {
+      allow read: if signedIn();
+      allow create: if leadOrCoordinator(request.resource.data.eventId);
+      allow update: if eventMember(resource.data.eventId);
+      allow delete: if coordinator(resource.data.eventId);
+    }
+
+    match /announcements/{announcementId} {
+      allow read: if signedIn();
+      allow create: if signedIn();
+      allow update, delete: if coordinator(resource.data.eventId);
+    }
+  }
+}
